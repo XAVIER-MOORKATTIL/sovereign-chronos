@@ -1,0 +1,22 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-deep: #030712;
+}
+
+body {
+  background-color: var(--bg-deep);
+  color: #e5e7eb;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+@layer base {
+  html {
+    @apply bg-[#030712] text-white;
+  }
+}
