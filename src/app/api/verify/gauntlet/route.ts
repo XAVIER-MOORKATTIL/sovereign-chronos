@@ -17,7 +17,7 @@ import {
   TELEPORT_STATIONS, VLF_TRANSMITTERS, thermalNoiseWatts, vlfThermalNoiseAudit,
 } from '@/lib/chronos-engine/planetary-rf-mesh';
 import { getDspAnalysis } from '@/lib/chronos-engine/rf-dsp-engine';
-import { computeHandover } from '@/app/api/orchestrator/storm-handover/route';
+import { computeHandover } from '@/lib/chronos-engine/storm-handover';
 import {
   generateSpectrumLeases, isMonotonicSequence, releaseSpectrumLeases,
 } from '@/lib/chronos-engine/hlc-ledger';
