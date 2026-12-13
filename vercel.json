@@ -1,6 +1,6 @@
 {
   "regions": ["bom1"],
-  "crons": [{ "path": "/api/cron/autonomous-beacon", "schedule": "* * * * *" }],
+  "crons": [{ "path": "/api/cron/autonomous-beacon", "schedule": "0 0 * * *" }],
   "rewrites": [
     { "source": "/.well-known/chronos-coherence", "destination": "/api/well-known/chronos-coherence" },
     { "source": "/.well-known/roughtime", "destination": "/api/well-known/roughtime" },
