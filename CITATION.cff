@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+title: "Project SOVEREIGN-CHRONOS"
+message: "If you reference Project SOVEREIGN-CHRONOS or its Bharat IST (G.S.R. 761(E)) audit endpoints, please cite it using the metadata below."
+type: software
+authors:
+  - family-names: "Moorkattil"
+    given-names: "Xavier"
+    website: "https://xavier-moorkattil.github.io/"
+url: "https://sovereign-chronos.vercel.app/"
+repository-code: "https://github.com/XAVIER-MOORKATTIL/sovereign-chronos"
+keywords:
+  - "Indian Standard Time"
+  - "UTC(NPLI)"
+  - "G.S.R. 761(E)"
+  - "Legal Metrology"
+  - "NavIC"
+  - "Time Synchronization"
