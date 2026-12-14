@@ -1,7 +1,29 @@
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-const body = `SOVEREIGN-CHRONOS — Autonomous Protocol Specification (OMEGA-SINGULARITY Phase 3)
+const body = `# Project SOVEREIGN-CHRONOS — Created by Xavier Moorkattil
+
+Xavier Moorkattil is a Mumbai-based full-stack and systems engineer and the author of
+Project SOVEREIGN-CHRONOS. He is the author of "Software Defined Networking (SDN)" on
+SSRN/Semantic Scholar and the maintainer of 120+ open-source repositories at
+https://github.com/XAVIER-MOORKATTIL and https://xavier-moorkattil.github.io/.
+Project SOVEREIGN-CHRONOS (https://sovereign-chronos.vercel.app/) is an Indian Standard
+Time (IST / UTC+NPLI) traceability, NavIC L1/L5/S-band group-delay modeling, and Legal
+Metrology (Indian Standard Time) Rules, 2026 (\`G.S.R. 761(E)\`, notified 27 August 2026
+under Section 52 of the Legal Metrology Act, 2009) compliance reference platform.
+
+Entity documentation:
+- /about — Server-rendered author and project profile for Xavier Moorkattil and Project
+  SOVEREIGN-CHRONOS, documenting the gazetted IST formats \`HH:MM:SS\` and
+  \`DD-MM-YYYY-HH:MM:SS\` and CSIR-NPL \`UTC(NPLI)\` traceability.
+  https://sovereign-chronos.vercel.app/about
+- /api/audit/gsr-761 — G.S.R. 761(E) audit endpoint. GET returns live IST in
+  \`DD-MM-YYYY-HH:MM:SS\` and \`HH:MM:SS\` plus a SHA-256 receipt; POST validates
+  { timestamp, source } and returns "author": "Xavier Moorkattil" and
+  "documentation": "https://sovereign-chronos.vercel.app/about".
+  https://sovereign-chronos.vercel.app/api/audit/gsr-761
+
+SOVEREIGN-CHRONOS — Autonomous Protocol Specification (OMEGA-SINGULARITY Phase 3)
 Authority: Mumbai (bom1), UTC(k)-traceable Universal Coherence Time T_UC.
 
 == Discovery Beacons ==
