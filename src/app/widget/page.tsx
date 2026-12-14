@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Script from 'next/script';
 import CopyButton from './CopyButton';
 
 export const metadata: Metadata = {
@@ -15,19 +16,38 @@ export const metadata: Metadata = {
 };
 
 const ORIGIN = 'https://sovereign-chronos.vercel.app';
-const HTML_SNIPPET = `<script src="${ORIGIN}/widget.js" data-theme="light"></script>`;
-const REACT_SNIPPET = `// app/components/IstClock.tsx  ('use client' required for next/script events)
+const HTML_SNIPPET = `<!-- Recommended: declarative placeholder(s) + one script load. Each badge is independent. -->
+<div data-sc-widget data-theme="light"></div>
+<div data-sc-widget data-theme="dark"></div>
+<script src="${ORIGIN}/widget.js" defer></script>
+
+<!-- Legacy one-liner (still supported): badge renders right after the script tag. -->
+<script src="${ORIGIN}/widget.js" data-theme="light"></script>`;
+const REACT_SNIPPET = `// app/components/IstClock.tsx  ('use client' required)
 'use client';
 import Script from 'next/script';
-
-export default function IstClock() {
+// Declarative placeholder: widget.js scans [data-sc-widget] on load.
+// One badge per placeholder — use data-theme="light" | "dark" | "auto".
+export default function IstClock({ theme = 'light' }: { theme?: 'light' | 'dark' | 'auto' }) {
   return (
     <>
-      {/* Badge mounts immediately after this tag; data-target is optional. */}
-      <Script src="${ORIGIN}/widget.js" data-theme="light" strategy="afterInteractive" />
+      <div data-sc-widget data-theme={theme} />
+      <Script src="https://sovereign-chronos.vercel.app/widget.js" strategy="afterInteractive" />
     </>
   );
 }
+
+// Multiple independent badges (e.g. light + dark side by side):
+// export default function HeaderClocks() {
+//   return (<><IstClock theme="light" /><IstClock theme="dark" /></>);
+// }
+
+// Programmatic alternative — mount() inside useEffect:
+// useEffect(() => {
+//   window.SovereignChronosWidget?.mount('#header-clock', { theme: 'dark' });
+//   return () => window.SovereignChronosWidget?.unmount('#header-clock');
+// }, []);
+// Declare: interface Window { SovereignChronosWidget?: { mount(el: string | Element, o?: { theme?: string }): unknown; unmount(el: string | Element): boolean } }
 
 // app/layout.tsx
 // import IstClock from './components/IstClock';
@@ -93,16 +113,17 @@ export default function WidgetPage() {
             <figure className="space-y-2">
               <figcaption className="text-xs font-medium uppercase tracking-wide text-slate-500">Light theme</figcaption>
               <div className="inline-block rounded-lg border border-slate-200 bg-white p-3">
-                <script src="/widget.js" data-theme="light" async />
+                <div data-sc-widget data-theme="light" />
               </div>
             </figure>
             <figure className="space-y-2">
               <figcaption className="text-xs font-medium uppercase tracking-wide text-slate-500">Dark theme</figcaption>
               <div className="inline-block rounded-lg border border-slate-800 bg-slate-900 p-3">
-                <script src="/widget.js" data-theme="dark" async />
+                <div data-sc-widget data-theme="dark" />
               </div>
             </figure>
           </div>
+          <Script src="/widget.js" strategy="afterInteractive" />
           <dl className="mt-5 grid gap-2 text-sm sm:grid-cols-3">
             <div className="rounded-lg bg-slate-50 p-3"><dt className="font-medium">Gazetted format</dt><dd className="mt-1"><code>DD-MM-YYYY-HH:MM:SS IST</code></dd></div>
             <div className="rounded-lg bg-slate-50 p-3"><dt className="font-medium">Traceability</dt><dd className="mt-1">CSIR-NPL UTC(NPLI), IST = UTC(NPLI) + 05:30:00</dd></div>
@@ -111,7 +132,7 @@ export default function WidgetPage() {
         </section>
         <h2 className="mt-10 text-xl font-semibold">Embed snippets</h2>
         <div className="mt-3 space-y-4">
-          <Snippet id="snippet-html" title="HTML — any page" blurb="Paste anywhere in the body; the badge renders immediately after the script tag." code={HTML_SNIPPET} label="HTML" />
+          <Snippet id="snippet-html" title="HTML — any page" blurb="Add a data-sc-widget placeholder per badge, then load widget.js once. Legacy script-tag-only embed still works." code={HTML_SNIPPET} label="HTML" />
           <Snippet id="snippet-react" title="React / Next.js" blurb="Use next/script in a client component and render it in your header or footer." code={REACT_SNIPPET} label="React" />
           <Snippet id="snippet-wordpress" title="WordPress" blurb="Add a Custom HTML block, or enqueue it properly from functions.php / a snippets plugin." code={WORDPRESS_SNIPPET} label="WordPress" />
         </div>
@@ -121,7 +142,8 @@ export default function WidgetPage() {
             <table className="w-full text-left text-sm">
               <thead><tr className="border-b border-slate-200 text-slate-500"><th className="py-2 pr-4 font-medium">Attribute</th><th className="py-2 pr-4 font-medium">Values</th><th className="py-2 font-medium">Effect</th></tr></thead>
               <tbody className="[&>tr]:border-b [&>tr]:border-slate-100">
-                <tr><td className="py-2 pr-4"><code>data-theme</code></td><td className="py-2 pr-4"><code>light</code> · <code>dark</code> · <code>auto</code></td><td className="py-2">Badge colour scheme; <code>auto</code> follows <code>prefers-color-scheme</code>.</td></tr>
+                <tr><td className="py-2 pr-4"><code>data-sc-widget</code> + <code>data-theme</code></td><td className="py-2 pr-4"><code>light</code> · <code>dark</code> · <code>auto</code></td><td className="py-2">Declarative placeholder (any element). One independent badge per placeholder; <code>auto</code> follows <code>prefers-color-scheme</code>. Programmatic: <code>SovereignChronosWidget.mount(el, {"{ theme }"})</code>.</td></tr>
+                <tr><td className="py-2 pr-4"><code>data-theme</code> (legacy)</td><td className="py-2 pr-4"><code>light</code> · <code>dark</code> · <code>auto</code></td><td className="py-2">On the <code>&lt;script&gt;</code> tag when no placeholders exist; badge renders after it.</td></tr>
                 <tr><td className="py-2 pr-4"><code>data-target</code></td><td className="py-2 pr-4">CSS selector</td><td className="py-2">Render into a specific container instead of after the script tag.</td></tr>
                 <tr><td className="py-2 pr-4"><code>data-refresh</code></td><td className="py-2 pr-4">15–300 seconds</td><td className="py-2">Re-sync interval against the audit endpoint (default 60).</td></tr>
                 <tr><td className="py-2 pr-4"><code>data-endpoint</code></td><td className="py-2 pr-4">URL</td><td className="py-2">Override the sync endpoint (defaults to <code>/api/audit/gsr-761</code> on the widget origin).</td></tr>
