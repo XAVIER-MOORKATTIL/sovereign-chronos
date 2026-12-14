@@ -63,5 +63,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: new URL("/api/health", "https://sovereign-chronos.vercel.app").toString(),
       lastModified: new Date("2026-12-14T00:00:00.000Z"),
     },
+    {
+      url: new URL("/readiness-index", "https://sovereign-chronos.vercel.app").toString(),
+      lastModified: new Date("2026-12-14T00:00:00.000Z"),
+    },
+    {
+      url: new URL("/api/readiness-scan", "https://sovereign-chronos.vercel.app").toString(),
+      lastModified: new Date("2026-12-14T00:00:00.000Z"),
+    },
   ];
 }

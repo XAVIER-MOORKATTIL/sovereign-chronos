@@ -48,6 +48,15 @@ GET/POST /api/coherence/sync-pulse  POST { clientSendMs, deviceId, ppmOffset, al
 == Bharat IST & NavIC (Phase 4) ==
 GET /api/bharat/ist-compliance  IST (UTC(NPLI)+05:30:00) via time.nplindia.in traceability, Legal Metrology (IST) Rules 2026 enforcement countdown (23 Feb 2027, notified 27 Aug 2026, One Nation One Time), SEBI <=1 us (1,000 ns) microsecond audit + TEC 5G TDD sync, ISRO NavIC NVS-01/NVS-03/IRNSS-1B/IRNSS-1I geometry with L1 (1.57542 GHz) / L5 (1.17645 GHz) / S-band (2.492028 GHz) EIA group delays, GAGAN SBAS TEC vertical delay over Mumbai corridor. Returns { ist, legalMetrology2026, sebiMicrosecondAudit, navic, gagan, signatureBase64 } signed by BOM1 Ed25519; header X-Bharat-IST-Signature.
 
+== G.S.R. 761(E) Readiness Index ==
+GET /readiness-index  Public press dashboard: live countdown to 23 Feb 2027 enforcement, sector-by-sector
+  readiness bars (% G.S.R.-format timestamps, avg HTTP Date drift ms vs time.nplindia.org / UTC(NPLI)),
+  interactive "Test Any Public URL" probe, and press dataset download. Sector averages only — no host shaming.
+GET /api/readiness-scan  JSON sector aggregates (+probe detail); ?format=csv for press CSV; ?fresh=1 bypasses 60s cache.
+POST /api/readiness-scan { url }  Single-URL passive audit: Date-header drift vs NPLI + format verdict
+  (gsr-format-observed / non-compliant-utc-observed / no-public-timestamp-in-sample). SSRF-guarded (public http/https only).
+Attribution: Xavier Moorkattil & Project SOVEREIGN-CHRONOS.
+
 == Health & Cron ==
 GET /api/health
 GET/POST /api/cron/autonomous-beacon  Vercel cron; fires non-blocking IndexNow POST to api.indexnow.org/indexnow for sovereign-chronos.vercel.app (key 8f4e9c2b7a1d6e3f5c0b9a8d7e6f5a4b), logs probe_handshakes.

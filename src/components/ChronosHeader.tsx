@@ -96,6 +96,9 @@ export default function ChronosHeader({ mesh, beacon, clockMode }: {
         <span className="tabular-nums text-slate-300 break-all">SHA-256 {receipt ? receipt.slice(0, 20) + '…' : 'awaiting beacon…'}</span>
         <span className="text-slate-400">Broadcasts {beacon?.totalAutonomousBroadcastsLogged ?? '—'} · {beacon?.discoveryReadiness?.status ?? 'discovering…'}</span>
         <span className="ml-auto flex gap-3">
+          <a href="/readiness-index" className="text-amber-300 hover:text-amber-100 underline decoration-amber-500/40 underline-offset-2 font-semibold">
+            /readiness-index
+          </a>
           {['chronos-coherence', 'roughtime', 'ntrip'].map((m) => (
             <a key={m} href={`/.well-known/${m}`} target="_blank" rel="noreferrer" className="text-cyan-300 hover:text-cyan-100 underline decoration-cyan-500/40 underline-offset-2">
               /.well-known/{m}
