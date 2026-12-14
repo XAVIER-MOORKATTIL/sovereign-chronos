@@ -99,6 +99,9 @@ export default function ChronosHeader({ mesh, beacon, clockMode }: {
           <a href="/readiness-index" className="text-amber-300 hover:text-amber-100 underline decoration-amber-500/40 underline-offset-2 font-semibold">
             /readiness-index
           </a>
+          <a href="/widget" title="Embeddable G.S.R. 761(E) IST clock for any website" className="text-amber-300 hover:text-amber-100 underline decoration-amber-500/40 underline-offset-2 font-semibold">
+            /widget
+          </a>
           {['chronos-coherence', 'roughtime', 'ntrip'].map((m) => (
             <a key={m} href={`/.well-known/${m}`} target="_blank" rel="noreferrer" className="text-cyan-300 hover:text-cyan-100 underline decoration-cyan-500/40 underline-offset-2">
               /.well-known/{m}

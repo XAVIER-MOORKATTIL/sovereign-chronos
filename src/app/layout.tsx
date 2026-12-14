@@ -72,6 +72,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <a className="text-cyan-300 hover:underline" href="/about">
               About Xavier Moorkattil
             </a>
+            <a className="text-amber-300 hover:underline" href="/widget" title="Embed the G.S.R. 761(E) IST clock on any website">
+              Embeddable IST Clock Widget (/widget)
+            </a>
             <a className="text-cyan-300 hover:underline" href="https://xavier-moorkattil.github.io/">
               xavier-moorkattil.github.io
             </a>
