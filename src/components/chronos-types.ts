@@ -33,6 +33,12 @@ export interface PlanetaryMesh {
   tracks: SatelliteTrack[]; vlfThermalNoiseAudit: VlfEntry[]; vlfModelNote: string;
   requestedStation: string; stationKnown: boolean; requestedCarrierGhz: number | null;
   supportedCarriersGhz: number[]; highlightedStationTracks: SatelliteTrack[];
+  sensors?: {
+    satnogs?: { observations?: { id: string | number | null; stationId: string | null; stationName: string | null; frequencyHz: number | null; status: string | null; start: string | null }[]; source?: string };
+    usgs?: { events?: unknown[]; deltaTecSeis?: number; groupDelayNs?: number; source?: string };
+    backbone?: { rttMs?: number | null; dateHeader?: string | null; backboneSkewMs?: number | null; source?: string };
+    timestamp?: string;
+  };
 }
 export interface ConstellationPoint { symbolIndex: number; I: number; Q: number; bitLabel: string }
 export interface DspAnalysis {

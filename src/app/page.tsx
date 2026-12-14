@@ -7,6 +7,7 @@ import OrbitalTeleportCanvas from '@/components/OrbitalTeleportCanvas';
 import RfSpectrumDspPanel from '@/components/RfSpectrumDspPanel';
 import ChaosAndHlcPanel from '@/components/ChaosAndHlcPanel';
 import { useSiliconQuartzPll } from '@/lib/chronos-client/silicon-quartz-pll';
+import { useQuartzPllPulse } from '@/hooks/useQuartzPll';
 import type { BeaconResult, DspAnalysis, PlanetaryMesh, StormResult } from '@/components/chronos-types';
 
 const MODS = ['QPSK', '16-QAM', '64-QAM', '256-QAM'] as const;
@@ -23,6 +24,7 @@ export default function MissionControlPage() {
   // Single PLL instance drives both the silicon card and the Allan canvas curve.
   const silicon = useSiliconQuartzPll();
   const siliconSigma = silicon.isLocked && silicon.allanLocked > 0 ? silicon.allanLocked : silicon.allanRaw;
+  const { activePlanetaryNodes } = useQuartzPllPulse();
 
   const pullMesh = React.useCallback(async (c: number) => {
     const res = await fetch(`/api/telemetry/planetary-mesh?station=Mumbai&carrierGhz=${c}`, { cache: 'no-store' });
@@ -62,6 +64,21 @@ export default function MissionControlPage() {
     <div className="min-h-screen bg-[#030712] text-slate-100">
       <main className="mx-auto max-w-[1500px] px-3 md:px-5 py-4 space-y-4 [font-variant-numeric:tabular-nums]">
         <ChronosHeader mesh={mesh} beacon={beacon} clockMode={clockMode} />
+        {mesh?.sensors && (
+          <section className="rounded-xl border border-cyan-500/20 bg-slate-900/70 backdrop-blur p-4 shadow-[0_0_24px_rgba(34,211,238,0.06)] space-y-2">
+            <h3 className="text-[10px] uppercase tracking-[0.18em] text-cyan-300/70">OMEGA-SINGULARITY Live Planetary Sensors & Binary Wire-Protocol Strip</h3>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
+              <div><span className="text-slate-400">SatNOGS:</span> {mesh.sensors.satnogs?.observations?.length ?? 0} stations</div>
+              <div><span className="text-slate-400">USGS ΔTEC:</span> {mesh.sensors.usgs?.deltaTecSeis?.toFixed(2) ?? '—'} ×10¹⁶ e/m²</div>
+              <div><span className="text-slate-400">Backbone skew:</span> {mesh.sensors.backbone?.backboneSkewMs?.toFixed(1) ?? '—'} ms</div>
+              <div><span className="text-slate-400">Active nodes:</span> {activePlanetaryNodes}</div>
+            </div>
+            <div className="flex gap-4 text-xs">
+              <a href="/api/ntrip/rtcm3?format=json" className="text-cyan-400 hover:underline" target="_blank" rel="noopener">RTCM3-1060 Inspect</a>
+              <a href="/llms.txt" className="text-cyan-400 hover:underline" target="_blank" rel="noopener">LLMs Spec</a>
+            </div>
+          </section>
+        )}
         {feedError ? (
           <p className="text-xs text-amber-300">Telemetry feed retrying ({feedError}) — showing last good frame.</p>
         ) : null}

@@ -1,0 +1,47 @@
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+const body = `SOVEREIGN-CHRONOS — Autonomous Protocol Specification (OMEGA-SINGULARITY Phase 3)
+Authority: Mumbai (bom1), UTC(k)-traceable Universal Coherence Time T_UC.
+
+== Discovery Beacons ==
+/.well-known/chronos-coherence   Master manifest: T_UC authority, TAI/UTC alignment, EIA dispersion, telemetry links.
+/.well-known/roughtime            Roughtime-style midpoint/radius + live Ed25519 publicKeySpkiBase64 + signatureBase64 (BOM1 root, FIPS SHA-256 derived).
+/.well-known/ntrip                Ntrip/RTCM3 caster advertisement; streamEndpoint + inspectionEndpoint below.
+
+== Live Planetary Sensors ==
+GET /api/telemetry/planetary-mesh  Fused mesh + live SatNOGS ground stations, USGS seismo-ionospheric deltaTecSeis (12 GHz group-delay shift), Stratum-1 backbone skew (rttMs / backboneSkewMs), active crystal mesh.
+
+== Binary RTCM 3.x SSR (Type 1060) ==
+GET /api/ntrip/rtcm3
+  -> application/octet-stream binary frame: 0xD3 preamble, 16-bit reserved+length, bit-packed Msg 1060 + GPS TOW + bom1 T_UC & EIA corrections, 24-bit CRC-24Q (poly 0x1864CFB).
+  -> Headers: X-RTCM-Message: 1060, X-RTCM-CRC24Q: <hex>
+GET /api/ntrip/rtcm3?format=json
+  -> JSON { hex, base64, crc24q, byteLength, messageType: 1060, crcVerified }
+
+== Multi-Device Crystal Sync Mesh ==
+GET/POST /api/coherence/sync-pulse  POST { clientSendMs, deviceId, ppmOffset, allanLocked }
+  -> { region:"bom1", serverRecvMs, serverSendMs, activePlanetaryNodes } (nodes active <15 min, MongoDB coherence_nodes).
+
+== Health & Cron ==
+GET /api/health
+GET/POST /api/cron/autonomous-beacon  Vercel cron; fires non-blocking IndexNow POST to api.indexnow.org/indexnow for sovereign-chronos.vercel.app (key 8f4e9c2b7a1d6e3f5c0b9a8d7e6f5a4b), logs probe_handshakes.
+
+== 7-Trap Gauntlet ==
+GET/POST /api/verify/gauntlet  All 7 traps must PASS ("ALL 7 TRAPS PASS").
+
+== IndexNow ==
+verification file /8f4e9c2b7a1d6e3f5c0b9a8d7e6f5a4b.txt
+
+Crawlers: robots.txt Allow:/, sitemap.xml lists /, /.well-known/*, /api/ntrip/rtcm3?format=json, /llms.txt, /api/health.
+`;
+
+export async function GET() {
+  return new Response(body, {
+    headers: {
+      'Content-Type': 'text/plain; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'Access-Control-Allow-Origin': '*',
+    },
+  });
+}

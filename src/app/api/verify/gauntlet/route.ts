@@ -21,6 +21,7 @@ import { computeHandover } from '@/lib/chronos-engine/storm-handover';
 import {
   generateSpectrumLeases, isMonotonicSequence, releaseSpectrumLeases,
 } from '@/lib/chronos-engine/hlc-ledger';
+import { fetchPlanetarySensors } from '@/lib/chronos-engine/planetary-sensors';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -112,10 +113,12 @@ async function trap2(): Promise<TrapResult> {
   return trap(2, name, checks, allClosedForm && eiaMaxRelErr < 1e-12 && analyticRelErr < 1e-12 && TELEPORT_STATIONS.length === 6);
 }
 
-function trap3(): TrapResult {
+async function trap3(): Promise<TrapResult> {
   const name = 'Multi-Continent VLF Receiver & Johnson-Nyquist Noise Audit';
   const audit = vlfThermalNoiseAudit();
   const expected: Record<string, number> = { VTX: 18.2, WWVB: 60.0, DCF77: 77.5, 'JJY-40': 40.0 };
+  // Wire live planetary sensors (fetchPlanetarySensors) into Trap 3.
+  const sensors = await fetchPlanetarySensors();
   let maxRelErr = 0;
   let freqsOk = true;
   let coherenceOk = true;
@@ -138,6 +141,9 @@ function trap3(): TrapResult {
     vtxPresent: audit.some((e) => e.transmitter === 'VTX'),
     wwvbPresent: audit.some((e) => e.transmitter === 'WWVB'),
     dcf77Present: audit.some((e) => e.transmitter === 'DCF77'),
+    sensorsUsgsDeltaTecSeis: sensors.usgs.deltaTecSeis,
+    sensorsBackboneRttMs: sensors.backbone.rttMs,
+    sensorsSatnogsCount: sensors.satnogs.observations.length,
   }, maxRelErr < 1e-12 && freqsOk && coherenceOk && hasJJY && audit.length === 4);
 }
 

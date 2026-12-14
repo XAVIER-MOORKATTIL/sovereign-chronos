@@ -4,6 +4,7 @@
  */
 import { NextResponse } from 'next/server';
 import { LEAP_SECOND_OFFSET, MUMBAI, SUPPORTED_FREQ_GHZ, eiaDelayAtGHz, taiFromUTC, universalCoherenceTime } from '@/lib/chronos-engine/universal-coherence-time';
+import { getBom1Ed25519PublicKeyBase64, signRoughtimePayload } from '@/lib/chronos-engine/wire-protocols';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -46,22 +47,28 @@ function manifestPayload(manifest: string) {
     capabilities: ['T_UC authority', 'TAI/UTC leap-second alignment', 'EIA dispersion coefficients', 'SGP4 planetary RF mesh', 'VLF Johnson-Nyquist audit'],
     telemetryEndpoints: TELEMETRY,
   };
-  if (manifest === 'roughtime') return {
-    manifest: 'roughtime', version: 'draft-irtf-roughtime-10 (advertised subset)', ...AUTHORITY, ...live,
-    roughtime: {
-      version: 1, server: 'SOVEREIGN-CHRONOS Mumbai Roughtime authority', midPoint: Math.floor(Date.now() / 1000),
-      radiusSeconds: 10, supportedVersions: [1],
-      note: 'Advertises Roughtime-style midpoint/radius discovery; full signed-response wire protocol tracked separately.',
-    },
-    telemetryEndpoints: TELEMETRY,
-  };
+  if (manifest === 'roughtime') {
+    const midPoint = Math.floor(Date.now() / 1000);
+    const signed = signRoughtimePayload({ manifest: 'roughtime', version: midPoint });
+    return {
+      manifest: 'roughtime', version: 'draft-irtf-roughtime-10 (advertised subset)', ...AUTHORITY, ...live,
+      roughtime: {
+        version: 1, server: 'SOVEREIGN-CHRONOS Mumbai Roughtime authority', midPoint,
+        radiusSeconds: 10, supportedVersions: [1],
+        publicKeySpkiBase64: signed.publicKeySpkiBase64,
+        signatureBase64: signed.signatureBase64,
+      },
+      telemetryEndpoints: TELEMETRY,
+    };
+  }
   return {
     manifest: 'ntrip', version: 'RTCM3-SSR / Ntrip v2 (advertised)', ...AUTHORITY, ...live,
     ntrip: {
       caster: 'SOVEREIGN-CHRONOS Mumbai', mountpoints: ['BOM1_CORR', 'TUC_SSR'],
       formats: ['RTCM 3.x SSR', 'RTCM 10410.1 SSR orbits/clocks', 'T_UC coherence corrections'],
       carriersGhz: [...SUPPORTED_FREQ_GHZ],
-      note: 'Discovery advertisement only; live RTCM3 binary caster is a tracked follow-up.',
+      streamEndpoint: '/api/ntrip/rtcm3',
+      inspectionEndpoint: '/api/ntrip/rtcm3?format=json',
     },
     telemetryEndpoints: TELEMETRY,
   };

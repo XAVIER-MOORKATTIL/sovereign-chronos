@@ -12,7 +12,31 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const HEADERS = { 'Cache-Control': 'no-store', 'Content-Type': 'application/json; charset=utf-8' };
-async function handleBeacon(trigger: 'vercel-cron' | 'manual-post' | 'direct-get') {
+const INDEXNOW_KEY = '8f4e9c2b7a1d6e3f5c0b9a8d7e6f5a4b';
+const INDEXNOW_HOST = 'sovereign-chronos.vercel.app';
+
+async function submitIndexNow(): Promise<void> {
+  try {
+    await fetch('https://api.indexnow.org/indexnow', {
+      method: 'POST',
+      body: JSON.stringify({
+        host: INDEXNOW_HOST,
+        key: INDEXNOW_KEY,
+        urlList: [
+          `https://${INDEXNOW_HOST}/`,
+          `https://${INDEXNOW_HOST}/api/health`,
+          `https://${INDEXNOW_HOST}/.well-known/chronos-coherence`,
+          `https://${INDEXNOW_HOST}/.well-known/roughtime`,
+          `https://${INDEXNOW_HOST}/.well-known/ntrip`,
+          `https://${INDEXNOW_HOST}/api/ntrip/rtcm3?format=json`,
+          `https://${INDEXNOW_HOST}/llms.txt`,
+        ],
+      }),
+      headers: { 'Content-Type': 'application/json; charset=utf-8' },
+    });
+  } catch { /* non-blocking fire-and-forget */ }
+}
+async function handleBeacon(trigger: 'vercel-cron' | 'manual-post' | 'direct-get', userAgent?: string) {
   const now = new Date(); const tuc = universalCoherenceTime(now);
   const snapshot = {
     trigger, region: 'bom1', city: 'Mumbai', latitudeDeg: MUMBAI.lat, longitudeDeg: MUMBAI.lon,
@@ -30,6 +54,10 @@ async function handleBeacon(trigger: 'vercel-cron' | 'manual-post' | 'direct-get
   } catch (err) {
     persistenceError = err instanceof Error ? err.message : 'mongodb_unavailable';
   }
+  // Fire IndexNow index submission non‑blocking.
+  void submitIndexNow();
+  // Log external crawler / probe visits.
+  try { if (userAgent) { const db = await getDb(); await db.collection('probe_handshakes').insertOne({ trigger, userAgent, timestamp: now.toISOString(), region: 'bom1', createdAt: now }); } } catch {}
   return NextResponse.json({
     ok: true, persisted, ...(persisted ? {} : { persistenceError }),
     beacon: { ...snapshot, coherenceReceiptSha256: receipt },
