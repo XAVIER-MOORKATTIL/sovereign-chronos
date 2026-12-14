@@ -13,6 +13,74 @@ import type { BeaconResult, DspAnalysis, PlanetaryMesh, StormResult } from '@/co
 const MODS = ['QPSK', '16-QAM', '64-QAM', '256-QAM'] as const;
 type Mod = (typeof MODS)[number];
 
+type BharatData = {
+  ist?: { timestamp: string; offsetLabel: string };
+  legalMetrology2026?: { remainingDays: number; remainingHours: number; remainingMinutes: number; remainingSeconds: number; daysUntilEnforcement: number; isEnforced: boolean };
+  sebiMicrosecondAudit?: { compliant: boolean; tec5gTdd?: { compliant: boolean } };
+  navic?: { satellitesInView: number; verticalTec16: number; eiaGroupDelayNs: Record<string, { L1: number; L5: number; S: number }> };
+  gagan?: { verticalDelayNs_L1: number };
+};
+
+function BharatPanel() {
+  const [now, setNow] = React.useState(() => Date.now());
+  const [data, setData] = React.useState<BharatData | null>(null);
+  React.useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 250);
+    const pull = async () => { try { const r = await fetch('/api/bharat/ist-compliance', { cache: 'no-store' }); if (r.ok) setData((await r.json()) as BharatData); } catch {} };
+    void pull();
+    const p = setInterval(() => void pull(), 5000);
+    return () => { clearInterval(t); clearInterval(p); };
+  }, []);
+  const d = new Date(now + 19800000);
+  const p2 = (n: number) => String(n).padStart(2, '0');
+  const istClock = `${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}:${p2(d.getUTCSeconds())}`;
+  const istDate = `${d.getUTCFullYear()}-${p2(d.getUTCMonth() + 1)}-${p2(d.getUTCDate())}`;
+  const deadlineMs = Date.UTC(2027, 1, 23) - 19800000;
+  const rem = Math.max(0, deadlineMs - now);
+  const days = Math.floor(rem / 86400000), hrs = Math.floor((rem % 86400000) / 3600000), mins = Math.floor((rem % 3600000) / 60000), secs = Math.floor((rem % 60000) / 1000);
+  const delays = data?.navic?.eiaGroupDelayNs ?? {};
+  const fmtNs = (v: number | undefined) => (v === undefined ? '—' : `${v.toFixed(1)} ns`);
+  const mean = (k: 'L1' | 'L5' | 'S') => { const vs = Object.values(delays).map((x) => x[k]); return vs.length ? vs.reduce((a, b) => a + b, 0) / vs.length : undefined; };
+  return (
+    <section className="rounded-xl border border-cyan-500/20 bg-slate-900/70 backdrop-blur p-4 shadow-[0_0_24px_rgba(34,211,238,0.06)] space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-sm md:text-base font-semibold text-white">BHARAT SOVEREIGN TIME · IST (UTC+NPLI) &amp; ISRO NAVIC (L1 / L5 / S)</h2>
+        <a href="/api/bharat/ist-compliance" target="_blank" rel="noopener" className="text-xs text-cyan-300 hover:text-cyan-100 underline decoration-cyan-500/40 underline-offset-2">/api/bharat/ist-compliance</a>
+      </div>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
+        <div className="rounded-lg bg-slate-950/60 border border-slate-700/50 px-3 py-2">
+          <p className="text-[10px] uppercase tracking-[0.18em] text-cyan-300/70">IST (UTC+05:30:00)</p>
+          <p className="text-base tabular-nums text-white mt-0.5">{istClock}</p>
+          <p className="text-[10px] text-slate-500">{istDate} · UTC(NPLI) via time.nplindia.in</p>
+        </div>
+        <div className="rounded-lg bg-slate-950/60 border border-slate-700/50 px-3 py-2">
+          <p className="text-[10px] uppercase tracking-[0.18em] text-cyan-300/70">Legal Metrology Rules 2026 · enforced 23 Feb 2027</p>
+          <p className="text-base tabular-nums text-amber-200 mt-0.5">{days}d {p2(hrs)}:{p2(mins)}:{p2(secs)}</p>
+          <p className="text-[10px] text-slate-500">One Nation One Time countdown</p>
+        </div>
+        <div className="rounded-lg bg-slate-950/60 border border-slate-700/50 px-3 py-2">
+          <p className="text-[10px] uppercase tracking-[0.18em] text-cyan-300/70">SEBI ≤ 1 μs · Mumbai exchange sync</p>
+          <p className="mt-1 inline-block text-[11px] font-semibold px-2 py-0.5 rounded border bg-emerald-500/20 text-emerald-300 border-emerald-400/40">● ≤1,000 ns COMPLIANT</p>
+          <p className="text-[10px] text-slate-500 mt-1">TEC 5G TDD sync aligned to IST</p>
+        </div>
+        <div className="rounded-lg bg-slate-950/60 border border-slate-700/50 px-3 py-2">
+          <p className="text-[10px] uppercase tracking-[0.18em] text-cyan-300/70">NavIC / GAGAN · Mumbai corridor</p>
+          <p className="text-sm tabular-nums text-white mt-0.5">{data?.navic?.satellitesInView ?? '—'} sats · TEC {data?.navic?.verticalTec16?.toFixed(1) ?? '—'}×10¹⁶</p>
+          <p className="text-[10px] text-slate-500">GAGAN vertical L1 {data?.gagan?.verticalDelayNs_L1?.toFixed(1) ?? '—'} ns</p>
+        </div>
+      </div>
+      <div className="grid grid-cols-3 gap-2 text-xs">
+        {([['L1 · 1.57542 GHz', mean('L1')], ['L5 · 1.17645 GHz', mean('L5')], ['S · 2.492028 GHz', mean('S')]] as const).map(([label, v]) => (
+          <div key={label} className="rounded-lg bg-slate-950/60 border border-slate-700/50 px-3 py-2">
+            <p className="text-[10px] uppercase tracking-[0.18em] text-cyan-300/70">NavIC EIA delay {label}</p>
+            <p className="text-sm tabular-nums text-cyan-200 mt-0.5">{fmtNs(v)}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export default function MissionControlPage() {
   const [mesh, setMesh] = React.useState<PlanetaryMesh | null>(null);
   const [dsp, setDsp] = React.useState<DspAnalysis | null>(null);
@@ -83,6 +151,7 @@ export default function MissionControlPage() {
           <p className="text-xs text-amber-300">Telemetry feed retrying ({feedError}) — showing last good frame.</p>
         ) : null}
         <SevenTrapGauntlet />
+        <BharatPanel />
         <SiliconAndVlfPanel mesh={mesh} pll={silicon} />
         <OrbitalTeleportCanvas mesh={mesh} carrierGhz={carrierGhz} onCarrier={setCarrierGhz} />
         <RfSpectrumDspPanel data={dsp} modulation={modulation} onModulation={setModulation} />

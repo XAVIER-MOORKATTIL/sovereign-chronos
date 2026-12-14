@@ -9,5 +9,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: '/api/ntrip/rtcm3?format=json' },
     { url: '/llms.txt' },
     { url: '/api/health' },
+    { url: '/api/bharat/ist-compliance' },
   ];
 }

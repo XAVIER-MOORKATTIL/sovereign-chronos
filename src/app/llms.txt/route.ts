@@ -23,6 +23,9 @@ GET /api/ntrip/rtcm3?format=json
 GET/POST /api/coherence/sync-pulse  POST { clientSendMs, deviceId, ppmOffset, allanLocked }
   -> { region:"bom1", serverRecvMs, serverSendMs, activePlanetaryNodes } (nodes active <15 min, MongoDB coherence_nodes).
 
+== Bharat IST & NavIC (Phase 4) ==
+GET /api/bharat/ist-compliance  IST (UTC(NPLI)+05:30:00) via time.nplindia.in traceability, Legal Metrology (IST) Rules 2026 enforcement countdown (23 Feb 2027, notified 27 Aug 2026, One Nation One Time), SEBI <=1 us (1,000 ns) microsecond audit + TEC 5G TDD sync, ISRO NavIC NVS-01/NVS-03/IRNSS-1B/IRNSS-1I geometry with L1 (1.57542 GHz) / L5 (1.17645 GHz) / S-band (2.492028 GHz) EIA group delays, GAGAN SBAS TEC vertical delay over Mumbai corridor. Returns { ist, legalMetrology2026, sebiMicrosecondAudit, navic, gagan, signatureBase64 } signed by BOM1 Ed25519; header X-Bharat-IST-Signature.
+
 == Health & Cron ==
 GET /api/health
 GET/POST /api/cron/autonomous-beacon  Vercel cron; fires non-blocking IndexNow POST to api.indexnow.org/indexnow for sovereign-chronos.vercel.app (key 8f4e9c2b7a1d6e3f5c0b9a8d7e6f5a4b), logs probe_handshakes.

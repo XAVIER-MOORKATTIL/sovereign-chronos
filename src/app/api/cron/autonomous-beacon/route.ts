@@ -30,6 +30,7 @@ async function submitIndexNow(): Promise<void> {
           `https://${INDEXNOW_HOST}/.well-known/ntrip`,
           `https://${INDEXNOW_HOST}/api/ntrip/rtcm3?format=json`,
           `https://${INDEXNOW_HOST}/llms.txt`,
+          `https://${INDEXNOW_HOST}/api/bharat/ist-compliance`,
         ],
       }),
       headers: { 'Content-Type': 'application/json; charset=utf-8' },

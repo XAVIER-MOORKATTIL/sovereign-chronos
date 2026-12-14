@@ -24,6 +24,7 @@ const AUTHORITY = {
 const TELEMETRY = {
   planetaryMesh: '/api/telemetry/planetary-mesh',
   planetaryMeshExample: '/api/telemetry/planetary-mesh?station=Mumbai&carrierGhz=12',
+  bharatIstCompliance: '/api/bharat/ist-compliance',
   autonomousBeacon: '/api/cron/autonomous-beacon',
   discovery: { coherence: '/.well-known/chronos-coherence', roughtime: '/.well-known/roughtime', ntrip: '/.well-known/ntrip' },
 };
