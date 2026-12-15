@@ -208,6 +208,44 @@ export default function AboutPage() {
               </dd>
             </div>
           </dl>
+
+          <h2 className="mt-10 text-xl font-semibold text-white">
+            Official MeitY OpenForge (.gov.in) Distribution
+          </h2>
+          <p className="mt-3 leading-7 text-slate-300">
+            This project is listed as an official MeitY OpenForge (.gov.in) distribution. The
+            source repository, project profile, and compliance documentation are maintained
+            through the OpenForge platform.
+          </p>
+          <ul className="mt-4 space-y-2 text-slate-300">
+            <li className="flex items-center gap-2">
+              <a
+                href="https://openforge.gov.in/projects/bharat-ist-audit"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-cyan-300 hover:underline">
+                MeitY OpenForge GovTech Project Portal
+              </a>
+            </li>
+            <li className="flex items-center gap-2">
+              <a
+                href="https://openforge.gov.in/plugins/git/bharat-ist-audit/bharat-ist-audit"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-cyan-300 hover:underline">
+                Official .gov.in Git Source Repository (v1.1.1)
+              </a>
+            </li>
+            <li className="flex items-center gap-2">
+              <a
+                href="https://openforge.gov.in/wiki/index.php?group_id=5862&pagename=BharatIstAuditGuide"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-cyan-300 hover:underline">
+                G.S.R. 761(E) Compliance &amp; CSIR-NPL Sync Guide (Wiki)
+              </a>
+            </li>
+          </ul>
         </article>
       </main>
     </>
